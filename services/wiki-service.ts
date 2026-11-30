@@ -28,8 +28,10 @@ export async function getWikiSummary(
         `Attempt ${attempt}: Rate limited for ${article}`
       );
 
+      const waitTime = attempt * 2000;
+
       await new Promise(resolve =>
-        setTimeout(resolve, 10000)
+        setTimeout(resolve, waitTime)
       );
 
       continue;

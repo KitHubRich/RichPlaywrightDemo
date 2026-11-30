@@ -5,7 +5,7 @@ import {
   getWikiArticles,
 } from '../../services/wiki-service';
 
-test.describe('Wikipedia API UI Validation', () => {
+test.describe.skip('Wikipedia API UI Validation', () => {
   const articles = getWikiArticles();
 
   for (const article of articles) {

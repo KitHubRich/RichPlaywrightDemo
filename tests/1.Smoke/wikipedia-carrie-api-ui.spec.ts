@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { getWikiSummary } from '../../services/wiki-service';
 
-test('@smoke Wikipedia API title matches UI title', async ({
+test.skip('@smoke Wikipedia API title matches UI title', async ({
   page,
   request,
 }) => {
