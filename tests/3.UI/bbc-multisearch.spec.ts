@@ -1,49 +1,59 @@
 import { test, expect } from '@playwright/test';
-
 import { urls } from '../../config/urls';
 
-// bbc multisearch
-
+// BBC multisearch
 const searchTerms = [
   'Alcaraz',
   'Djokovic',
   'Sinner',
-  'Radacanu'
+  'Raducanu',
 ];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(urls.bbc.home, {
-
-    waitUntil: 'domcontentloaded',
-  });
-
-  const acceptButton = page.getByTestId('accept-button');
-
-  if (await acceptButton.isVisible().catch(() => false)) {
-    await acceptButton.click();
-  }
-
+  // Navigate directly to BBC Search
   await page.goto(urls.bbc.search, {
     waitUntil: 'domcontentloaded',
   });
 
-  const searchBox = page.locator('input');
-
-  await expect(searchBox.first()).toBeVisible({
-    timeout: 90000,
+  // Handle the BBC cookie banner if displayed
+  const rejectCookies = page.getByRole('button', {
+    name: 'Reject additional cookies',
   });
+
+  if (await rejectCookies.isVisible().catch(() => false)) {
+    await rejectCookies.click();
+  }
+
+  // Locate the actual BBC search input
+  const searchBox = page.locator('#searchInput');
+
+  await expect(searchBox).toBeVisible();
+  await expect(searchBox).toBeEnabled();
 });
 
 searchTerms.forEach((searchTerm) => {
-  test(`@ui @regression @bbc BBC search returns ${searchTerm} results`, async ({ page }) => {
-    const searchBox = page.locator('input').first();
+  test(
+    `@ui @regression @bbc BBC search returns ${searchTerm} results`,
+    async ({ page }) => {
+      const searchBox = page.locator('#searchInput');
 
-    await searchBox.fill(searchTerm);
+      // Enter the search term
+      await searchBox.fill(searchTerm);
 
-    await page.getByRole('button', { name: /search/i }).click();
+      // Submit the search
+      await page.getByRole('button', {
+        name: 'Search',
+        exact: true,
+      }).click();
 
-    await expect(page).toHaveURL(/search/i);
+      // Validate the search results
+      await expect(page).toHaveURL(/search\?q=/i);
 
-    await expect(page.locator('body')).toContainText(searchTerm);
-  });
+      await expect(page.locator('body')).toContainText(
+        searchTerm
+      );
+
+      console.log(`BBC search successful: ${searchTerm}`);
+    }
+  );
 });
