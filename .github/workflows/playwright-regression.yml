@@ -23,7 +23,10 @@ jobs:
 
       - run: npx playwright install --with-deps
 
-      - run: npx playwright test --grep @regression || true
+      - name: Run Playwright Regression Tests
+        run: npx playwright test --grep @regression --workers=1
+        env:
+          WIKIMEDIA_CONTACT_EMAIL: ${{ secrets.WIKIMEDIA_CONTACT_EMAIL }}
       
       - name: Setup Java
         uses: actions/setup-java@v5
