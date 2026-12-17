@@ -6,8 +6,7 @@ import {
 
 import { urls } from '../../config/urls';
 
-const BASE_URL =
-  urls.jsonPlaceholder.base;
+const BASE_URL = urls.jsonPlaceholder.base;
 
 const postIds = [1, 25, 50, 75, 100];
 
@@ -66,139 +65,174 @@ async function getComments(
 
 for (const postId of postIds) {
   test(`@api @regression Chain post ${postId} to user and todos`, async ({
-  request,
-}) => {
+    request,
+  }) => {
 
-const postBody =
-  await getPost(request, postId);
+    // STEP 1: Retrieve the post
+    const postBody = await test.step(
+      `Retrieve post ${postId} and identify its user`,
+      async () => {
+        return await getPost(request, postId);
+      }
+    );
 
     const userId = postBody.userId;
 
-    const userBody = await getUser(
-      request,
-      userId
+    // STEP 2: Validate the associated user
+    await test.step(
+      `Retrieve and validate user ${userId}`,
+      async () => {
+        const userBody = await getUser(
+          request,
+          userId
+        );
+
+        expect(userBody.id).toBe(userId);
+
+        expect(userBody.name.length)
+          .toBeGreaterThan(0);
+
+        expect(userBody.email)
+          .toContain('@');
+      }
     );
 
-    expect(userBody.id).toBe(userId);
-    expect(userBody.name.length)
-      .toBeGreaterThan(0);
+    // STEP 3: Retrieve the user's todos
+    const todosBody = await test.step(
+      `Retrieve and validate todos for user ${userId}`,
+      async () => {
+        const todos = await getTodos(
+          request,
+          userId
+        );
 
-    expect(userBody.email)
-      .toContain('@');
+        expect(Array.isArray(todos))
+          .toBe(true);
 
-    const todosBody = await getTodos(
-      request,
-      userId
+        expect(todos.length)
+          .toBeGreaterThan(0);
+
+        return todos;
+      }
     );
 
     console.log(`Todo count: ${todosBody.length}`);
 
-    expect(Array.isArray(todosBody))
-      .toBe(true);
+    // STEP 4: Validate todo properties and relationships
+    await test.step(
+      'Validate todo properties and user relationships',
+      async () => {
+        expect(todosBody[0])
+          .toHaveProperty('userId');
 
-    expect(todosBody.length)
-      .toBeGreaterThan(0);
+        expect(todosBody[0])
+          .toHaveProperty('id');
 
-    expect(todosBody[0])
-      .toHaveProperty('userId');
+        expect(todosBody[0])
+          .toHaveProperty('title');
 
-    expect(todosBody[0])
-      .toHaveProperty('id');
+        expect(todosBody[0])
+          .toHaveProperty('completed');
 
-    expect(todosBody[0])
-      .toHaveProperty('title');
+        for (const todo of todosBody) {
+          expect(todo.userId)
+            .toBe(userId);
 
-    expect(todosBody[0])
-      .toHaveProperty('completed');
+          expect(todo.id)
+            .toBeGreaterThan(0);
 
-    for (const todo of todosBody) {
+          expect(todo.title.length)
+            .toBeGreaterThan(0);
 
-      expect(todo.userId)
-        .toBe(userId);
-
-      expect(todo.id)
-        .toBeGreaterThan(0);
-
-      expect(todo.title.length)
-        .toBeGreaterThan(0);
-
-      expect(typeof todo.completed)
-        .toBe('boolean');
-
-    }
+          expect(typeof todo.completed)
+            .toBe('boolean');
+        }
+      }
+    );
 
     const todoId = todosBody[0].id;
 
-    const specificTodoResponse =
-      await request.get(
-        `${BASE_URL}/todos/${todoId}`
-      );
+    // STEP 5: Retrieve and validate a specific todo
+    const specificTodoBody = await test.step(
+      `Retrieve and validate todo ${todoId}`,
+      async () => {
+        const specificTodoResponse =
+          await request.get(
+            `${BASE_URL}/todos/${todoId}`
+          );
 
-    expect(
-      specificTodoResponse.status()
-    ).toBe(200);
+        expect(
+          specificTodoResponse.status()
+        ).toBe(200);
 
-    const specificTodoBody =
-      await specificTodoResponse.json();
+        const todo =
+          await specificTodoResponse.json();
 
-    expect(specificTodoBody.id)
-      .toBe(todoId);
+        expect(todo.id)
+          .toBe(todoId);
 
-    expect(specificTodoBody.userId)
-      .toBe(userId);
+        expect(todo.userId)
+          .toBe(userId);
 
-    expect(
-      specificTodoBody.title.length
-    ).toBeGreaterThan(0);
+        expect(todo.title.length)
+          .toBeGreaterThan(0);
 
-    expect(
-      typeof specificTodoBody.completed
-    ).toBe('boolean');
+        expect(typeof todo.completed)
+          .toBe('boolean');
 
-const commentsBody =
-  await getComments(
-    request,
-    postId
-  );
-
-    expect(Array.isArray(commentsBody))
-      .toBe(true);
-
-    expect(commentsBody.length)
-      .toBeGreaterThan(0);
-
-    console.log(
-      `Comment count: ${commentsBody.length}`
+        return todo;
+      }
     );
 
-    for (const comment of commentsBody) {
+    // STEP 6: Retrieve and validate post comments
+    await test.step(
+      `Retrieve and validate comments for post ${postId}`,
+      async () => {
+        const commentsBody =
+          await getComments(
+            request,
+            postId
+          );
 
-      expect(comment)
-        .toHaveProperty('postId');
+        expect(Array.isArray(commentsBody))
+          .toBe(true);
 
-      expect(comment)
-        .toHaveProperty('id');
+        expect(commentsBody.length)
+          .toBeGreaterThan(0);
 
-      expect(comment)
-        .toHaveProperty('name');
+        console.log(
+          `Comment count: ${commentsBody.length}`
+        );
 
-      expect(comment)
-        .toHaveProperty('email');
+        for (const comment of commentsBody) {
+          expect(comment)
+            .toHaveProperty('postId');
 
-      expect(comment)
-        .toHaveProperty('body');
+          expect(comment)
+            .toHaveProperty('id');
 
-      expect(comment.postId)
-        .toBe(postId);
+          expect(comment)
+            .toHaveProperty('name');
 
-      expect(comment.email)
-        .toContain('@');
+          expect(comment)
+            .toHaveProperty('email');
 
-      expect(comment.body.length)
-        .toBeGreaterThan(0);
+          expect(comment)
+            .toHaveProperty('body');
 
-    }
+          expect(comment.postId)
+            .toBe(postId);
 
+          expect(comment.email)
+            .toContain('@');
+
+          expect(comment.body.length)
+            .toBeGreaterThan(0);
+        }
+      }
+    );
+
+    // Existing diagnostic logging
     console.log(`User ID: ${userId}`);
     console.log(`Todo ID: ${todoId}`);
 
