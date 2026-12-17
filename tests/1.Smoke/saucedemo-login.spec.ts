@@ -1,20 +1,21 @@
-import { test, expect } from '@playwright/test';
-import { SauceDemoLoginPage } from '../../pages/saucedemo-login-page';
-import { urls } from '../../config/urls';
+import { test, expect } from '../../fixtures/saucedemo-fixtures';
 
-test('SauceDemo - successful login @smoke', async ({ page }) => {
-  // Navigate to SauceDemo
-  await page.goto(urls.sauceDemo.home);
+test('SauceDemo - successful login @smoke', async ({
+  page,
+  sauceDemoLoginPage,
+  sauceDemoConfig,
+}) => {
+  // Navigate using our worker-scoped configuration
+  await page.goto(sauceDemoConfig.home);
 
-  // Initialise our login Page Object
-  const loginPage = new SauceDemoLoginPage(page);
+  // Log in using our test-scoped Page Object
+  await sauceDemoLoginPage.login('standard_user', 'secret_sauce');
 
-  // Log in using the public demonstration credentials
-  await loginPage.login('standard_user', 'secret_sauce');
-
-  // Verify successful navigation to the products page
-  await expect(page).toHaveURL(urls.sauceDemo.inventory);
+  // Verify successful navigation
+  await expect(page).toHaveURL(sauceDemoConfig.inventory);
 
   // Verify the products heading is visible
-  await expect(page.getByText('Products', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Products', { exact: true })
+  ).toBeVisible();
 });
