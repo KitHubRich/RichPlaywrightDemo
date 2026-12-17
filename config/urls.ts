@@ -17,4 +17,8 @@ export const urls = {
     posts: 'https://jsonplaceholder.typicode.com/posts',
     users: 'https://jsonplaceholder.typicode.com/users',
   },
+    sauceDemo: {
+    home: 'https://www.saucedemo.com/',
+    inventory: 'https://www.saucedemo.com/inventory.html',
+  },
 };

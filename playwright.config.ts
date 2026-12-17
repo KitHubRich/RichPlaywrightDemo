@@ -49,21 +49,38 @@ use: {
 },
 
   /* Configure projects for major browsers */
-  projects: [
+   projects: [
+  {
+    name: 'saucedemo-setup',
+    testMatch: /saucedemo-auth\.setup\.ts/,
+    use: { ...devices['Desktop Chrome'] },
+  },
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+    name: 'saucedemo-authenticated',
+    testMatch: /saucedemo-session-reuse\.spec\.ts/,
+    dependencies: ['saucedemo-setup'],
+    use: {
+      ...devices['Desktop Chrome'],
+      storageState: 'playwright/.auth/user.json',
     },
+  },
+  
+{
+  name: 'chromium',
+  testIgnore: /saucedemo-session-reuse\.spec\.ts/,
+  use: { ...devices['Desktop Chrome'] },
+},
+    {
+  name: 'firefox',
+  testIgnore: /saucedemo-session-reuse\.spec\.ts/,
+  use: { ...devices['Desktop Firefox'] },
+},
 
     {
-    name: 'firefox',
-    use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-    name: 'webkit',
-    use: { ...devices['Desktop Safari'] },
-   },
+  name: 'webkit',
+  testIgnore: /saucedemo-session-reuse\.spec\.ts/,
+  use: { ...devices['Desktop Safari'] },
+},
 
     /* Test against mobile viewports. */
     // {
