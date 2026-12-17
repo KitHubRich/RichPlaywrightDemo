@@ -30,8 +30,8 @@ jobs:
       - name: Run Playwright Smoke Tests
         run: npx playwright test --grep @smoke --workers=1
         env:
-        TEST_ENV: test
-        WIKIMEDIA_CONTACT_EMAIL: ${{ secrets.WIKIMEDIA_CONTACT_EMAIL }}
+          TEST_ENV: test
+          WIKIMEDIA_CONTACT_EMAIL: ${{ secrets.WIKIMEDIA_CONTACT_EMAIL }}
       
       - name: Setup Java
         uses: actions/setup-java@v5
