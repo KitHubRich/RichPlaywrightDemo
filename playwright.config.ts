@@ -6,7 +6,16 @@ import { defineConfig, devices } from '@playwright/test';
  */
 import dotenv from 'dotenv';
 import path from 'path';
+// Load shared settings first, including the Wikimedia contact email.
 dotenv.config({ path: path.resolve(__dirname, '.env') });
+
+// Select an environment, defaulting to test.
+const testEnvironment = process.env.TEST_ENV || 'test';
+
+// Load environment-specific settings.
+dotenv.config({
+  path: path.resolve(__dirname, `.env.${testEnvironment}`),
+});
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -32,6 +41,7 @@ use: {
   // baseURL: 'http://localhost:3000',
 
   headless: true,
+  actionTimeout: Number(process.env.ACTION_TIMEOUT || 20000),
 
   trace: 'retain-on-failure',
   video: 'retain-on-failure',
