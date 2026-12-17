@@ -23,14 +23,20 @@ export const test = base.extend<
   SauceDemoFixtures,
   SauceDemoWorkerFixtures
 >({
-  // Test-scoped: fresh Page Object for each test
-  sauceDemoLoginPage: async ({ page }, use) => {
+  // Test-scoped fixture depending on our worker-scoped configuration
+  sauceDemoLoginPage: async ({ page, sauceDemoConfig }, use) => {
+    // Navigate using our custom configuration fixture
+    await page.goto(sauceDemoConfig.home);
+
+    // Create the Login Page Object
     const loginPage = new SauceDemoLoginPage(page);
+
+    // Supply the prepared Page Object to the test
     await use(loginPage);
   },
 
   // Worker-scoped: shared configuration
-    sauceDemoConfig: [
+  sauceDemoConfig: [
     async ({}, use) => {
       console.log('WORKER FIXTURE: Initialising SauceDemo configuration');
 

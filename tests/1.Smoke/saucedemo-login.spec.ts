@@ -5,8 +5,7 @@ test('SauceDemo - successful login @smoke', async ({
   sauceDemoLoginPage,
   sauceDemoConfig,
 }) => {
-  // Navigate using our worker-scoped configuration
-  await page.goto(sauceDemoConfig.home);
+  // The fixture has already navigated to SauceDemo
 
   // Log in using our test-scoped Page Object
   await sauceDemoLoginPage.login('standard_user', 'secret_sauce');
