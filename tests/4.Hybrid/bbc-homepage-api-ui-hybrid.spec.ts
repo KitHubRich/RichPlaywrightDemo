@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 test('@regression @hybrid @bbc BBC API and UI homepage validation', async ({
   page,
   request,
 }) => {
+  await allure.epic('Hybrid Testing');
+  await allure.feature('BBC Homepage Validation');
+  await allure.story('API and UI Homepage Consistency');
 
   const start = Date.now();
 
