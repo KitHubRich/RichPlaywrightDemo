@@ -4,6 +4,8 @@ import {
   APIRequestContext,
 } from '@playwright/test';
 
+import * as allure from 'allure-js-commons';
+
 import { urls } from '../../config/urls';
 
 const BASE_URL = urls.jsonPlaceholder.base;
@@ -67,6 +69,16 @@ for (const postId of postIds) {
   test(`@api @regression Chain post ${postId} to user and todos`, async ({
     request,
   }) => {
+
+    // Allure suite hierarchy
+    await allure.parentSuite('API Tests');
+    await allure.suite('JSONPlaceholder');
+    await allure.subSuite('API Chaining');
+
+    // Allure behaviour hierarchy
+    await allure.epic('API Testing');
+    await allure.feature('Resource Relationships');
+    await allure.story('Post, User, Todos and Comments');
 
     // STEP 1: Retrieve the post
     const postBody = await test.step(
