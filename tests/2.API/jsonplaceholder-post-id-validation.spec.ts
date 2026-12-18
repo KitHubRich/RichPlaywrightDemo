@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 const validPosts = [
@@ -18,6 +19,10 @@ const invalidPosts = [
 
 for (const postId of validPosts) {
   test(`@api @regression Valid Post ${postId} returns data`, async ({ request }) => {
+    await allure.epic('API Testing');
+    await allure.feature('Post ID Validation');
+    await allure.story('Valid Post IDs');
+
     const response = await request.get(
       `${urls.jsonPlaceholder.posts}/${postId}`
     );
@@ -43,6 +48,10 @@ for (const postId of invalidPosts) {
   test(`@api @regression Invalid Post ${postId} returns expected response`, async ({
     request,
   }) => {
+    await allure.epic('API Testing');
+    await allure.feature('Post ID Validation');
+    await allure.story('Invalid Post IDs');
+
     const response = await request.get(
       `${urls.jsonPlaceholder.posts}/${postId}`
 
