@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 // BBC multisearch
@@ -35,6 +36,10 @@ searchTerms.forEach((searchTerm) => {
   test(
     `@ui @regression @bbc BBC search returns ${searchTerm} results`,
     async ({ page }) => {
+      await allure.epic('UI Testing');
+      await allure.feature('BBC Search');
+      await allure.story(`Search ${searchTerm}`);
+
       const searchBox = page.locator('#searchInput');
 
       // Enter the search term
