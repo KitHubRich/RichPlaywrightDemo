@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 const BASE_URL =
@@ -7,6 +8,10 @@ const BASE_URL =
 test('@api @regression GET post returns correct data', async ({
   request,
 }) => {
+  await allure.epic('API Testing');
+  await allure.feature('CRUD Operations');
+  await allure.story('Retrieve Existing Post');
+
   const response = await request.get(
     `${BASE_URL}/posts/1`
   );
@@ -22,6 +27,10 @@ test('@api @regression GET post returns correct data', async ({
 test('@api @regression POST creates a new post', async ({
   request,
 }) => {
+  await allure.epic('API Testing');
+  await allure.feature('CRUD Operations');
+  await allure.story('Create New Post');
+
   const response = await request.post(
     `${BASE_URL}/posts`,
     {
@@ -44,6 +53,10 @@ test('@api @regression POST creates a new post', async ({
 test('@api @regression PUT updates an existing post', async ({
   request,
 }) => {
+  await allure.epic('API Testing');
+  await allure.feature('CRUD Operations');
+  await allure.story('Update Existing Post');
+
   const response = await request.put(
     `${BASE_URL}/posts/1`,
     {
@@ -66,6 +79,10 @@ test('@api @regression PUT updates an existing post', async ({
 test('@api @regression DELETE removes a post', async ({
   request,
 }) => {
+  await allure.epic('API Testing');
+  await allure.feature('CRUD Operations');
+  await allure.story('Delete Existing Post');
+
   const response = await request.delete(
     `${BASE_URL}/posts/1`
   );
