@@ -1,4 +1,5 @@
 import { test } from '@playwright/test';
+import { allure } from 'allure-playwright';
 
 import { WikipediaHomePage }
   from '../../pages/wikipedia-home-page';
@@ -19,6 +20,9 @@ for (const movie of movies) {
   test(`@ui @regression Search for ${movie}`, async ({
     page,
   }) => {
+    await allure.epic('UI Testing');
+    await allure.feature('Wikipedia Movie Search');
+    await allure.story(`Search for ${movie}`);
 
     const homePage =
       new WikipediaHomePage(page);
