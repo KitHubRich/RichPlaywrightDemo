@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 test(
@@ -7,6 +8,9 @@ test(
     page,
     request,
   }) => {
+  await allure.epic('Hybrid Testing');
+  await allure.feature('API and Browser Data Validation');
+  await allure.story('User Data Consistency');
 
   const response = await request.get(
     `${urls.jsonPlaceholder.users}/1`
