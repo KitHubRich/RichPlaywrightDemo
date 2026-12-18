@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 
 import { urls } from '../../config/urls';
 
@@ -27,6 +28,9 @@ for (const movie of movies) {
   test(`@ui @regression ${movie} article loads`, async ({
     page,
   }) => {
+    await allure.epic('UI Testing');
+    await allure.feature('Wikipedia Movie Article Navigation');
+    await allure.story(`Movie Article: ${movie}`);
 
     await page.goto(
       `${urls.wikipedia.article}${movie}`
