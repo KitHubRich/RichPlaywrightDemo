@@ -1,0 +1,137 @@
+name: Publish Allure Reports to GitHub Pages
+
+on:
+  workflow_run:
+    workflows:
+      - Playwright Smoke Tests
+      - Playwright Regression Tests
+    types:
+      - completed
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: allure-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Prepare report directories
+        run: mkdir -p site/smoke site/regression
+
+      - name: Download latest available Allure reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          download_report() {
+            local workflow="$1"
+            local artifact="$2"
+            local destination="$3"
+            local found=false
+
+            echo "Looking for $artifact"
+
+            while read -r run_id; do
+              if [ -z "$run_id" ]; then
+                continue
+              fi
+
+              artifact_count=$(gh api \
+                "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts" \
+                --jq "[.artifacts[] | select(.name == \"$artifact\" and .expired == false)] | length")
+
+              if [ "$artifact_count" -gt 0 ]; then
+                echo "Downloading $artifact from run $run_id"
+
+                gh run download "$run_id" \
+                  --repo "$GITHUB_REPOSITORY" \
+                  --name "$artifact" \
+                  --dir "$destination"
+
+                found=true
+                break
+              fi
+            done < <(
+              gh api \
+                "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?branch=main&status=completed&per_page=30" \
+                --jq '.workflow_runs | sort_by(.created_at) | reverse | .[].id'
+            )
+
+            if [ "$found" = false ]; then
+              echo "No available artifact found for $artifact"
+            fi
+          }
+
+          download_report \
+            "playwright-smoke.yml" \
+            "allure-report-smoke" \
+            "site/smoke"
+
+          download_report \
+            "playwright-regression.yml" \
+            "allure-report-regression" \
+            "site/regression"
+
+      - name: Create report homepage
+        shell: bash
+        run: |
+          cat > site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Playwright Allure Reports</title>
+          </head>
+          <body>
+            <h1>Playwright Allure Reports</h1>
+            <p>Select a report:</p>
+            <ul>
+              <li><a href="./smoke/">Smoke Tests</a></li>
+              <li><a href="./regression/">Regression Tests</a></li>
+            </ul>
+          </body>
+          </html>
+          EOF
+
+      - name: Verify report files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f site/smoke/index.html
+          test -f site/regression/index.html
+
+          echo "Both Allure reports are available."
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

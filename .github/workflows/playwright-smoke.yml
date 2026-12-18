@@ -42,6 +42,7 @@ jobs:
       - run: npm install -g allure-commandline
 
       - name: Add Allure Executor Information
+        if: always()
         run: |
           mkdir -p allure-results
           node -e '
@@ -57,7 +58,9 @@ jobs:
             fs.writeFileSync("allure-results/executor.json", JSON.stringify(executor, null, 2));
           '
 
-      - run: allure generate allure-results --clean -o allure-report
+      - name: Generate Allure Report
+        if: always()
+        run: allure generate allure-results --clean -o allure-report
 
       - name: Upload Allure Report
         uses: actions/upload-artifact@v5
