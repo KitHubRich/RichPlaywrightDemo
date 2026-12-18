@@ -1,4 +1,5 @@
 import { test } from '../../fixtures/wiki-fixtures';
+import { allure } from 'allure-playwright';
 
 import {
   getWikiSummary,
@@ -16,6 +17,10 @@ test.describe('Wikipedia API UI Validation', () => {
         page,
         request,
       }) => {
+        await allure.epic('Hybrid Testing');
+        await allure.feature('Wikipedia API and UI Content Validation');
+        await allure.story(`API and UI Validation: ${article}`);
+
         const body = await getWikiSummary(
           request,
           article
