@@ -6,6 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 import dotenv from 'dotenv';
 import path from 'path';
+import { generateAllureEnvironment } from './utils/allure-environment';
 // Load shared settings first, including the Wikimedia contact email.
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
@@ -16,6 +17,9 @@ const testEnvironment = process.env.TEST_ENV || 'test';
 dotenv.config({
   path: path.resolve(__dirname, `.env.${testEnvironment}`),
 });
+
+// Generate Allure environment information after loading settings.
+generateAllureEnvironment();
 
 /**
  * See https://playwright.dev/docs/test-configuration.
