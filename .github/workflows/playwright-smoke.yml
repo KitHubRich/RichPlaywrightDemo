@@ -12,6 +12,10 @@ on:
         required: true
         default: '1'
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -57,6 +61,52 @@ jobs:
             };
             fs.writeFileSync("allure-results/executor.json", JSON.stringify(executor, null, 2));
           '
+
+      - name: Restore Previous Smoke History
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          echo "Looking for previous Smoke report history"
+
+          while read -r run_id; do
+            if [ -z "$run_id" ] || [ "$run_id" = "$GITHUB_RUN_ID" ]; then
+              continue
+            fi
+
+            artifact_count=$(gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "allure-report-smoke" and .expired == false)] | length')
+
+            if [ "$artifact_count" -gt 0 ]; then
+              echo "Downloading previous Smoke report from run $run_id"
+
+              gh run download "$run_id" \
+                --repo "$GITHUB_REPOSITORY" \
+                --name "allure-report-smoke" \
+                --dir "previous-smoke-report"
+
+              if [ -d previous-smoke-report/history ]; then
+                mkdir -p allure-results/history
+                cp -R previous-smoke-report/history/. allure-results/history/
+                echo "Previous Smoke history restored"
+                break
+              fi
+
+              echo "No history directory found in this report"
+            fi
+          done < <(
+            gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/playwright-smoke.yml/runs?branch=main&status=completed&per_page=30" \
+              --jq '.workflow_runs | sort_by(.created_at) | reverse | .[].id'
+          )
+
+          if [ ! -d allure-results/history ]; then
+            echo "No previous Smoke history available; starting fresh"
+          fi
 
       - name: Generate Allure Report
         if: always()
