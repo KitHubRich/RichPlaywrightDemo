@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { urls } from '../../config/urls';
 
 const BASE_URL =
@@ -9,6 +10,8 @@ test.describe('@api @regression GET Post Validation', () => {
   let body: any;
 
   test.beforeEach(async ({ request }) => {
+    await allure.epic('API Testing');
+    await allure.feature('GET Post Validation');
 
     const response = await request.get(
       `${BASE_URL}/posts/1`
@@ -24,18 +27,22 @@ test.describe('@api @regression GET Post Validation', () => {
   });
 
   test('Post has an ID', async () => {
+    await allure.story('Post ID');
     expect(body.id).toBe(1);
   });
 
   test('Post has correct user ID', async () => {
+    await allure.story('Post User ID');
     expect(body.userId).toBe(1);
   });
 
   test('Post contains expected title text', async () => {
+    await allure.story('Post Title');
     expect(body.title).toContain('facere');
   });
 
   test('Post contains expected properties', async () => {
+    await allure.story('Post Properties');
     expect(body).toHaveProperty('id');
     expect(body).toHaveProperty('userId');
     expect(body).toHaveProperty('title');
@@ -43,6 +50,7 @@ test.describe('@api @regression GET Post Validation', () => {
   });
 
   test('Post has populated title and body', async () => {
+    await allure.story('Populated Post Content');
     expect(body.title.length).toBeGreaterThan(0);
     expect(body.body.length).toBeGreaterThan(0);
     expect(typeof body.title).toBe('string');
@@ -56,6 +64,8 @@ test.describe('@api @regression POST Validation', () => {
   let postBody: any;
 
   test.beforeEach(async ({ request }) => {
+    await allure.epic('API Testing');
+    await allure.feature('POST Validation');
 
     const response = await request.post(
       `${BASE_URL}/posts`,
@@ -75,22 +85,27 @@ test.describe('@api @regression POST Validation', () => {
   });
 
   test('Post returns a new ID', async () => {
+    await allure.story('New Post ID');
     expect(postBody.id).toBeGreaterThan(0);
   });
 
   test('Post contains expected title', async () => {
+    await allure.story('Created Post Title');
     expect(postBody.title).toBe('Playwright API Test');
   });
 
   test('Post contains expected body text', async () => {
+    await allure.story('Created Post Body');
     expect(postBody.body).toBe('Learning CRUD');
   });
 
   test('Post contains expected user ID', async () => {
+    await allure.story('Created Post User ID');
     expect(postBody.userId).toBe(99);
   });
 
   test('Post response contains expected properties', async () => {
+    await allure.story('Created Post Properties');
     expect(postBody).toHaveProperty('id');
     expect(postBody).toHaveProperty('title');
     expect(postBody).toHaveProperty('body');
@@ -104,6 +119,8 @@ test.describe('@api @regression PUT Validation', () => {
   let putBody: any;
 
   test.beforeEach(async ({ request }) => {
+    await allure.epic('API Testing');
+    await allure.feature('PUT Validation');
 
     const response = await request.put(
       `${BASE_URL}/posts/1`,
@@ -124,22 +141,27 @@ test.describe('@api @regression PUT Validation', () => {
   });
 
   test('Put returns correct ID', async () => {
+    await allure.story('Updated Post ID');
     expect(putBody.id).toBe(1);
   });
 
   test('Put contains expected title', async () => {
+    await allure.story('Updated Post Title');
     expect(putBody.title).toBe('Updated Title');
   });
 
   test('Put contains expected body text', async () => {
+    await allure.story('Updated Post Body');
     expect(putBody.body).toBe('Updated Body');
   });
 
   test('Put contains expected user ID', async () => {
+    await allure.story('Updated Post User ID');
     expect(putBody.userId).toBe(1);
   });
 
   test('Put response contains expected properties', async () => {
+    await allure.story('Updated Post Properties');
     expect(putBody).toHaveProperty('id');
     expect(putBody).toHaveProperty('title');
     expect(putBody).toHaveProperty('body');
@@ -153,6 +175,8 @@ test.describe('@api @regression DELETE Validation', () => {
   let response: any;
 
   test.beforeEach(async ({ request }) => {
+    await allure.epic('API Testing');
+    await allure.feature('DELETE Validation');
 
     response = await request.delete(
       `${BASE_URL}/posts/1`
@@ -161,22 +185,27 @@ test.describe('@api @regression DELETE Validation', () => {
   });
 
   test('Delete returns status 200', async () => {
+    await allure.story('Delete Status Code');
     expect(response.status()).toBe(200);
   });
 
   test('Delete response is successful', async () => {
+    await allure.story('Successful Delete Response');
     expect(response.ok()).toBeTruthy();
   });
 
   test('Delete response status text is OK', async () => {
+    await allure.story('Delete Status Text');
     expect(response.statusText()).toBe('OK');
   });
 
   test('Delete response has headers', async () => {
+    await allure.story('Delete Response Headers');
     expect(Object.keys(response.headers()).length).toBeGreaterThan(0);
   });
 
   test('Delete response contains content-type header', async () => {
+    await allure.story('Delete Content Type');
     expect(response.headers()).toHaveProperty('content-type');
   });
 
@@ -184,9 +213,15 @@ test.describe('@api @regression DELETE Validation', () => {
 
 test.describe('@api @regression GET Negative Validation', () => {
 
+  test.beforeEach(async () => {
+    await allure.epic('API Testing');
+    await allure.feature('Negative GET Validation');
+  });
+
   test('Invalid post ID returns empty object', async ({
     request,
   }) => {
+    await allure.story('Invalid Post Returns Empty Object');
 
     const response = await request.get(
       `${BASE_URL}/posts/999999`
@@ -201,6 +236,9 @@ test.describe('@api @regression GET Negative Validation', () => {
 });
 
 test('@api @regression Invalid post has no title property', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative GET Validation');
+  await allure.story('Invalid Post Has No Title');
 
   const response = await request.get(
     `${BASE_URL}/posts/999999`
@@ -213,6 +251,9 @@ test('@api @regression Invalid post has no title property', async ({ request }) 
 });
 
 test('@api @regression Invalid post has no user ID', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative GET Validation');
+  await allure.story('Invalid Post Has No User ID');
 
   const response = await request.get(
     `${BASE_URL}/posts/999999`
@@ -225,6 +266,9 @@ test('@api @regression Invalid post has no user ID', async ({ request }) => {
 });
 
 test('@api @regression Invalid post response is an object', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative GET Validation');
+  await allure.story('Invalid Post Response Type');
 
   const response = await request.get(
     `${BASE_URL}/posts/999999`
@@ -237,6 +281,9 @@ test('@api @regression Invalid post response is an object', async ({ request }) 
 });
 
 test('@api @regression Invalid endpoint returns 404', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative GET Validation');
+  await allure.story('Invalid Endpoint Returns 404');
 
   const response = await request.get(
     `${BASE_URL}/not-a-real-endpoint`
@@ -247,6 +294,9 @@ test('@api @regression Invalid endpoint returns 404', async ({ request }) => {
 });
 
 test('@api @regression String ID returns empty response', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative GET Validation');
+  await allure.story('String Post ID Returns Empty Response');
 
   const response = await request.get(
     `${BASE_URL}/posts/abc`
@@ -260,6 +310,9 @@ test('@api @regression String ID returns empty response', async ({ request }) =>
 
 
 test('@api @regression POST with missing fields', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative POST Validation');
+  await allure.story('POST With Missing Fields');
 
   const response = await request.post(
     `${BASE_URL}/posts`,
@@ -275,6 +328,9 @@ test('@api @regression POST with missing fields', async ({ request }) => {
 });
 
 test('@api @regression POST with invalid userId type', async ({ request }) => {
+  await allure.epic('API Testing');
+  await allure.feature('Negative POST Validation');
+  await allure.story('POST With Invalid User ID Type');
 
   const response = await request.post(
     `${BASE_URL}/posts`,
