@@ -41,6 +41,22 @@ jobs:
 
       - run: npm install -g allure-commandline
 
+      - name: Add Allure Executor Information
+        run: |
+          mkdir -p allure-results
+          node -e '
+            const fs = require("fs");
+            const executor = {
+              name: "GitHub Actions",
+              type: "github",
+              buildName: `Smoke #${process.env.GITHUB_RUN_NUMBER}`,
+              buildOrder: Number(process.env.GITHUB_RUN_NUMBER),
+              buildUrl: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+              reportName: "Playwright Smoke Tests"
+            };
+            fs.writeFileSync("allure-results/executor.json", JSON.stringify(executor, null, 2));
+          '
+
       - run: allure generate allure-results --clean -o allure-report
 
       - name: Upload Allure Report
