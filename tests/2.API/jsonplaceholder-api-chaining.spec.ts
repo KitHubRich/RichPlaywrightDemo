@@ -84,7 +84,16 @@ for (const postId of postIds) {
     const postBody = await test.step(
       `Retrieve post ${postId} and identify its user`,
       async () => {
-        return await getPost(request, postId);
+        const post = await getPost(request, postId);
+
+        // Attach API response evidence to Allure
+        await allure.attachment(
+          `Post ${postId} API Response`,
+          JSON.stringify(post, null, 2),
+          'application/json'
+        );
+
+        return post;
       }
     );
 
