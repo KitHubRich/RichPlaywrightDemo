@@ -1,4 +1,5 @@
 import { test } from '../../fixtures/wiki-fixtures';
+import { allure } from 'allure-playwright';
 
 import {
   getArticlesByCategory,
@@ -27,6 +28,9 @@ test.describe('Wikipedia Category Regression', () => {
         test(
           `@regression @ui ${article} loads successfully`,
           async ({ articlePage }) => {
+            await allure.epic('Hybrid Testing');
+            await allure.feature('Wikipedia Category Regression');
+            await allure.story(`${category}: ${article}`);
 
             await articlePage.gotoArticle(article);
 
